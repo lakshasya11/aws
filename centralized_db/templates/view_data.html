@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ db_name.replace('_', ' ').title() }}</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e293b;
+            --secondary: #6366f1;
+            --accent: #10b981;
+            --background: #f1f5f9;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: var(--background);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100vw;
+            height: 100vh;
+            background: var(--surface);
+            display: flex;
+            flex-direction: column;
+            padding: 30px 40px;
+            box-sizing: border-box;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header h1 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -0.02em;
+            margin: 0;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #f8fafc;
+            color: var(--primary);
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .back-btn:hover {
+            background: #f1f5f9;
+            transform: translateX(-3px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .search-container {
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            max-width: 450px;
+            padding: 12px 20px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            color: var(--text-main);
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .search-input:focus {
+            background: #ffffff;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        .date-filters {
+            background: #ffffff;
+            padding: 0;
+            margin-bottom: 20px;
+        }
+
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+
+        .filter-btn {
+            background: #f8fafc;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 7px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover {
+            background: #f1f5f9;
+            color: var(--primary);
+            border-color: #cbd5e1;
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .filter-select {
+            padding: 7px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            background: #f8fafc;
+            color: var(--text-main);
+            outline: none;
+            cursor: pointer;
+        }
+
+        .apply-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .apply-btn:hover {
+            opacity: 0.9;
+        }
+
+        .table-container {
+            flex: 1;
+            overflow: auto;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: white;
+            position: relative;
+        }
+
+        /* Table Styling */
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        th {
+            background: #1e293b;
+            color: #f8fafc;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            border-bottom: 1px solid #334155;
+            border-right: 1px solid #334155;
+        }
+
+        th:last-child {
+            border-right: none;
+        }
+
+        td {
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            color: var(--text-main);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        td:last-child {
+            border-right: none;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        tr:nth-child(even) {
+            background-color: #fafbfc;
+        }
+
+        /* Interactive Cells */
+        .clickable-cell {
+            cursor: pointer;
+            color: var(--text-main) !important;
+            font-weight: 500 !important;
+            /* Match other td */
+        }
+
+        .clickable-cell:hover {
+            box-shadow: inset 0 0 0 2px #000000 !important;
+            border-radius: 4px;
+            background-color: #f1f5f9 !important;
+            text-decoration: none !important;
+        }
+
+
+
+        /* Update Indicators */
+        .table-container.updated {
+            outline: 2px solid var(--accent);
+        }
+
+        .table-container.error {
+            outline: 2px solid #ef4444;
+        }
+
+        /* Scrollbar */
+        .table-container::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        .table-container::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        .table-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border: 2px solid #f1f5f9;
+            border-radius: 10px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>{{ db_name.replace('_', ' ').title() }}</h1>
+            <a href="{% if from_table %}/view_data?db={{ from_table }}{% else %}/{% endif %}" class="back-btn">
+                ← Back to {% if from_table %}{{ from_table.replace('_', ' ').title() }}{% else %}Database Viewer{% endif
+                %}
+            </a>
+        </div>
+
+        <div class="search-container">
+            <input type="text" class="search-input" placeholder="Search..." id="searchInput">
+        </div>
+
+        {% if db_name == 'daily_trading_sessions' %}
+        <div class="date-filters">
+            <div class="filter-row">
+                <button class="filter-btn" onclick="setQuickFilter('today')">Today</button>
+                <button class="filter-btn" onclick="setQuickFilter('yesterday')">Yesterday</button>
+                <button class="filter-btn" onclick="setQuickFilter('thisWeek')">This Week</button>
+                <button class="filter-btn" onclick="setQuickFilter('lastWeek')">Last Week</button>
+                <button class="filter-btn" onclick="setQuickFilter('thisMonth')">This Month</button>
+            </div>
+            <div class="filter-row" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #edf2f7;">
+                <span class="filter-label">Select History:</span>
+                <select class="filter-select" id="yearSelect" onchange="updateDays()">
+                    <option value="">Year</option>
+                </select>
+                <select class="filter-select" id="monthSelect" onchange="updateDays()">
+                    <option value="">Month</option>
+                    <option value="01">Jan</option>
+                    <option value="02">Feb</option>
+                    <option value="03">Mar</option>
+                    <option value="04">Apr</option>
+                    <option value="05">May</option>
+                    <option value="06">Jun</option>
+                    <option value="07">Jul</option>
+                    <option value="08">Aug</option>
+                    <option value="09">Sep</option>
+                    <option value="10">Oct</option>
+                    <option value="11">Nov</option>
+                    <option value="12">Dec</option>
+                </select>
+                <select class="filter-select" id="daySelect">
+                    <option value="">Date</option>
+                </select>
+                <button class="apply-btn" onclick="applyDateFilter()">Apply Filter</button>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="table-container" id="tableContainer">
+            {% if rows %}
+            <table>
+                <thead>
+                    <tr>
+                        {% for column in columns %}
+                        <th>{{ column }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    {% for row in rows %}
+                    <tr>
+                        {% for i in range(row|length) %}
+                        <td {% if db_name=='daily_trading_sessions' and i>= 2 %}
+                            class="clickable-cell"
+                            onclick="event.stopPropagation(); viewSessionDetails('{{ row[2] }}', '{{ row[1] }}')"
+                            {% elif db_name=='client_bot_signups' and i in [1, 2, 6] %}
+                            class="clickable-cell"
+                            onclick="event.stopPropagation(); viewClientSummary('{{ row[1] }}')"
+                            {% endif %}>
+                            {{ row[i] if row[i] else '' }}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="no-data">
+                <p>No data available in this table.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        let allRows = [];
+        let dataUpdateInterval;
+
+        const currentTable = '{{ db_name }}';
+        console.log('Current table:', currentTable, 'Length:', currentTable.length);
+
+        // Update intervals (ms) - All set to 5 seconds
+        const updateIntervals = {
+            'daily_trading_sessions': 5000,
+            'master_bot_data': 5000,
+            'client_bot_signups': 5000
+        };
+
+        // State Management - Default to Today
+        let filterState = {
+            mode: 'quick',
+            quickType: 'today',
+            customDate: '',
+            month: '',
+            search: ''
+        };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const tableBody = document.getElementById('tableBody');
+            if (tableBody) {
+                allRows = Array.from(tableBody.getElementsByTagName('tr'));
+            }
+
+            // Search Input Listener
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('input', function (e) {
+                    filterState.search = e.target.value;
+                    saveFilterState();
+                    applyFilterState(false);
+                });
+            }
+
+            if (currentTable === 'daily_trading_sessions') {
+                initializeYearMonthDropdowns();
+                loadFilterState(); // Restore state from storage
+
+                // URL Parameter Handling for transitions from other tables
+                const urlParams = new URLSearchParams(window.location.search);
+                const searchParam = urlParams.get('search');
+                const rangeParam = urlParams.get('range');
+
+                if (searchParam) {
+                    filterState.search = searchParam;
+                }
+                if (rangeParam === 'all') {
+                    filterState.mode = 'all';
+                    filterState.quickType = '';
+                    filterState.customDate = '';
+                }
+
+                applyFilterState(true);
+            }
+
+            startDataUpdates();
+        });
+
+
+
+        window.addEventListener('beforeunload', function () {
+            if (dataUpdateInterval) clearInterval(dataUpdateInterval);
+        });
+
+        function startDataUpdates() {
+            const interval = updateIntervals[currentTable] || 10000;
+            dataUpdateInterval = setInterval(fetchLatestData, interval);
+        }
+
+        function fetchLatestData() {
+            // Validate table name before making request
+            if (!currentTable || currentTable.trim() === '') {
+                console.error('Table name is empty, skipping fetch');
+                return;
+            }
+
+            // Add cache-busting timestamp
+            const url = `/api/get-latest-data/${currentTable}?_=${new Date().getTime()}`;
+            console.log('Fetching from:', url);
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        updateTableData(data.rows);
+                        showUpdateIndicator('success');
+
+                        // Re-apply filter on new data (do NOT update inputs to prevent typing interruption)
+                        applyFilterState(false);
+                    } else {
+                        showUpdateIndicator('error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching data:', error);
+                    showUpdateIndicator('error');
+                });
+        }
+
+        function showUpdateIndicator(type) {
+            const container = document.getElementById('tableContainer');
+            if (!container) return;
+            container.classList.remove('updated', 'error');
+
+            if (type === 'success') {
+                container.classList.add('updated');
+            } else {
+                container.classList.add('error');
+            }
+
+            setTimeout(() => {
+                container.classList.remove('updated', 'error');
+            }, 1000);
+        }
+
+        function updateTableData(newRows) {
+            const tableBody = document.getElementById('tableBody');
+            if (!tableBody) return;
+
+            // Save scroll position
+            const scrollPos = document.documentElement.scrollTop;
+
+            tableBody.innerHTML = '';
+
+            newRows.forEach(row => {
+                const tr = document.createElement('tr');
+
+                row.forEach((cell, index) => {
+                    const td = document.createElement('td');
+                    td.textContent = cell || '';
+
+                    // Only make data columns clickable (index 2-6: ID, Username, Kite, Name, Sessions)
+                    // Skip SL NO (0) and Date (1)
+                    if (currentTable === 'daily_trading_sessions' && index >= 2) {
+                        td.classList.add('clickable-cell');
+                        td.onclick = function (e) {
+                            e.stopPropagation();
+                            viewSessionDetails(row[2], row[1]);
+                        };
+                    } else if (currentTable === 'client_bot_signups' && [1, 2, 6].includes(index)) {
+                        td.classList.add('clickable-cell');
+                        td.onclick = function (e) {
+                            e.stopPropagation();
+                            viewClientSummary(row[1]);
+                        };
+                    }
+
+                    tr.appendChild(td);
+                });
+                tableBody.appendChild(tr);
+            });
+
+            allRows = Array.from(tableBody.getElementsByTagName('tr'));
+
+            // Restore scroll position
+            document.documentElement.scrollTop = scrollPos;
+        }
+
+        // --- Filter Logic ---
+
+        function loadFilterState() {
+            try {
+                // Use sessionStorage for tab-persistence (survives refresh, not close)
+                const saved = sessionStorage.getItem(`viewData_filterState_${currentTable}`);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    filterState = { ...filterState, ...parsed };
+                }
+            } catch (e) {
+                console.error("State load error", e);
+            }
+        }
+
+        function saveFilterState() {
+            sessionStorage.setItem(`viewData_filterState_${currentTable}`, JSON.stringify(filterState));
+        }
+
+        function setQuickFilter(type) {
+            filterState.mode = 'quick';
+            filterState.quickType = type;
+            filterState.customDate = '';
+            filterState.month = '';
+            saveFilterState();
+            applyFilterState(true);
+        }
+
+        function initializeYearMonthDropdowns() {
+            const yearSelect = document.getElementById('yearSelect');
+            const monthSelect = document.getElementById('monthSelect');
+            if (!yearSelect || !monthSelect) return;
+
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            const currentMonth = String(now.getMonth() + 1).padStart(2, '0');
+
+            // Populate Years
+            for (let i = 0; i < 5; i++) {
+                const year = currentYear - i;
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                if (year === currentYear) option.selected = true;
+                yearSelect.appendChild(option);
+            }
+
+            // Set current month as default
+            monthSelect.value = currentMonth;
+
+            // Initially populate days for current Month/Year
+            updateDays();
+
+            // Set current day as default
+            const daySelect = document.getElementById('daySelect');
+            if (daySelect) {
+                daySelect.value = String(now.getDate()).padStart(2, '0');
+            }
+        }
+
+        function updateDays() {
+            const year = document.getElementById('yearSelect').value;
+            const month = document.getElementById('monthSelect').value;
+            const daySelect = document.getElementById('daySelect');
+
+            if (!daySelect) return;
+
+            // Save current selection
+            const currentDay = daySelect.value;
+            daySelect.innerHTML = '<option value="">Date</option>';
+
+            if (year && month) {
+                const daysInMonth = new Date(year, month, 0).getDate();
+                for (let i = 1; i <= daysInMonth; i++) {
+                    const day = String(i).padStart(2, '0');
+                    const option = document.createElement('option');
+                    option.value = day;
+                    option.textContent = day;
+                    if (day === currentDay) option.selected = true;
+                    daySelect.appendChild(option);
+                }
+            }
+        }
+
+        function applyDateFilter() {
+            const year = document.getElementById('yearSelect').value;
+            const month = document.getElementById('monthSelect').value;
+            const day = document.getElementById('daySelect').value;
+
+            if (!year) {
+                alert("Please select at least a Year");
+                return;
+            }
+
+            filterState.mode = 'custom';
+
+            // Construct date string based on selection precision
+            let dateStr = year;
+            if (month) {
+                dateStr += `-${month}`;
+                if (day) {
+                    dateStr += `-${day}`;
+                }
+            }
+
+            filterState.customDate = dateStr;
+            filterState.month = '';
+
+            saveFilterState();
+            applyFilterState(true);
+        }
+
+        function applyFilterState(updateInputs) {
+            // 1. Update UI Inputs/Buttons based on State 
+            if (updateInputs) {
+                const searchInput = document.getElementById('searchInput');
+                if (searchInput && document.activeElement !== searchInput) {
+                    searchInput.value = filterState.search || '';
+                }
+
+                if (currentTable === 'daily_trading_sessions') {
+                    const buttons = document.querySelectorAll('.filter-btn');
+                    buttons.forEach(btn => btn.classList.remove('active'));
+
+                    if (filterState.mode === 'quick') {
+                        const range = getRangeForQuickType(filterState.quickType);
+                        const ySelect = document.getElementById('yearSelect');
+                        const mSelect = document.getElementById('monthSelect');
+                        const dSelect = document.getElementById('daySelect');
+
+                        let btnText = '';
+                        switch (filterState.quickType) {
+                            case 'today': btnText = 'Today'; break;
+                            case 'yesterday': btnText = 'Yesterday'; break;
+                            case 'thisWeek': btnText = 'This Week'; break;
+                            case 'lastWeek': btnText = 'Last Week'; break;
+                            case 'thisMonth': btnText = 'This Month'; break;
+                        }
+
+                        for (let btn of buttons) {
+                            if (btn.textContent === btnText) {
+                                btn.classList.add('active'); break;
+                            }
+                        }
+                    } else if (filterState.customDate) {
+                        const parts = filterState.customDate.split('-');
+                        const ySelect = document.getElementById('yearSelect');
+                        const mSelect = document.getElementById('monthSelect');
+                        const dSelect = document.getElementById('daySelect');
+
+                        if (ySelect && parts[0]) ySelect.value = parts[0];
+                        if (mSelect) mSelect.value = parts[1] || '';
+                        updateDays(); // Re-populate days before selection
+                        if (dSelect) dSelect.value = parts[2] || '';
+                    }
+                }
+            }
+
+            // 2. Prepare Filters
+            const searchTerm = (filterState.search || '').toLowerCase().trim();
+            const isSearching = searchTerm.length > 0;
+
+            let start = null, end = null;
+            const monthsMap = { 'Jan': 0, 'Feb': 1, 'Mar': 2, 'Apr': 3, 'May': 4, 'Jun': 5, 'Jul': 6, 'Aug': 7, 'Sep': 8, 'Oct': 9, 'Nov': 10, 'Dec': 11 };
+
+            if (currentTable === 'daily_trading_sessions') {
+                if (filterState.mode === 'quick') {
+                    const range = getRangeForQuickType(filterState.quickType);
+                    start = range.start;
+                    end = range.end;
+                } else if (filterState.customDate) {
+                    const parts = filterState.customDate.split('-');
+                    if (parts.length === 1) { // Year only
+                        start = new Date(parts[0], 0, 1);
+                        end = new Date(parts[0], 11, 31, 23, 59, 59);
+                    } else if (parts.length === 2) { // Year-Month
+                        start = new Date(parts[0], parseInt(parts[1]) - 1, 1);
+                        end = new Date(parts[0], parseInt(parts[1]), 0, 23, 59, 59);
+                    } else if (parts.length === 3) { // Year-Month-Day
+                        start = new Date(parts[0], parseInt(parts[1]) - 1, parseInt(parts[2]));
+                        end = new Date(parts[0], parseInt(parts[1]) - 1, parseInt(parts[2]), 23, 59, 59);
+                    }
+                }
+                if (start) start.setHours(0, 0, 0, 0);
+                if (end) end.setHours(23, 59, 59, 999);
+            }
+
+            // 3. Apply to Rows
+            allRows.forEach(row => {
+                let searchMatch = true;
+                let dateMatch = true;
+
+                // A. Check Search Match
+                if (isSearching) {
+                    const rowText = row.textContent.toLowerCase();
+                    searchMatch = rowText.includes(searchTerm);
+                }
+
+                // B. Check Date Match
+                if (currentTable === 'daily_trading_sessions' && start && end) {
+                    const dateCell = row.cells[1];
+                    if (dateCell) {
+                        const cellText = dateCell.textContent.trim();
+                        const parts = cellText.split('-');
+                        let rowDate;
+                        if (parts.length === 3) {
+                            rowDate = new Date(parseInt(parts[2]), monthsMap[parts[1]], parseInt(parts[0]));
+                        } else {
+                            rowDate = new Date(cellText);
+                        }
+
+                        if (!isNaN(rowDate.getTime())) {
+                            rowDate.setHours(0, 0, 0, 0);
+                            dateMatch = (rowDate >= start && rowDate <= end);
+                        } else {
+                            dateMatch = false;
+                        }
+                    } else {
+                        dateMatch = false;
+                    }
+                }
+
+                row.style.display = (searchMatch && dateMatch) ? '' : 'none';
+            });
+        }
+
+        function getRangeForQuickType(type) {
+            const now = new Date();
+            let start, end;
+
+            switch (type) {
+                case 'today':
+                    start = new Date(now);
+                    end = new Date(now);
+                    break;
+                case 'yesterday':
+                    start = new Date(now);
+                    start.setDate(now.getDate() - 1);
+                    end = new Date(start);
+                    break;
+                case 'thisWeek':
+                    start = new Date(now);
+                    start.setDate(now.getDate() - now.getDay());
+                    end = new Date(now);
+                    break;
+                case 'lastWeek':
+                    start = new Date(now);
+                    start.setDate(now.getDate() - now.getDay() - 7);
+                    end = new Date(start);
+                    end.setDate(start.getDate() + 6);
+                    break;
+                case 'thisMonth':
+                    start = new Date(now.getFullYear(), now.getMonth(), 1);
+                    end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+                    break;
+                default:
+                    start = new Date(now);
+                    end = new Date(now);
+            }
+            return { start, end };
+        }
+
+        function initializeMonthDropdown() {
+            const monthSelect = document.getElementById('monthSelect');
+            if (!monthSelect) return;
+            if (monthSelect.options.length > 1) return;
+
+            const now = new Date();
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+            for (let i = 0; i < 6; i++) {
+                const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                const monthName = months[date.getMonth()];
+                const year = date.getFullYear();
+                const value = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+
+                const option = document.createElement('option');
+                option.value = value;
+                option.textContent = `${monthName} ${year}`;
+                monthSelect.appendChild(option);
+            }
+        }
+
+        function formatDate(d) {
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        }
+
+        function viewSessionDetails(clientId, date) {
+            // Support 'all' for full history or default to today if date is missing
+            let targetDate = date;
+            if (targetDate !== 'all' && (!targetDate || targetDate === '')) {
+                const options = { day: '2-digit', month: 'short', year: 'numeric' };
+                targetDate = new Date().toLocaleDateString('en-GB', options).replace(/ /g, '-');
+            }
+
+            // Contextual parameters to maintain the "Signups -> Summary -> Details" chain
+            const urlParams = new URLSearchParams(window.location.search);
+            const origFrom = urlParams.get('from') || '';
+            const currentSearch = document.getElementById('searchInput').value || '';
+            const range = urlParams.get('range') || '';
+
+            window.location.href = `/session_details/${clientId}/${targetDate}?from=${currentTable}&orig_from=${origFrom}&search=${encodeURIComponent(currentSearch)}&range=${range}`;
+        }
+
+        function viewClientSummary(clientId) {
+            window.location.href = `/view_data?db=daily_trading_sessions&search=${clientId}&range=all&from=${currentTable}`;
+        }
+    </script>
+</body>
+
+</html>

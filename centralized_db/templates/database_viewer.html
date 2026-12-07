@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Galaxy Background Gradient */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at center, #1b2735 0%, #090a0f 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Twinkling Stars Effect */
+        .stars-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: twinkle var(--duration) infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+
+            0%,
+            100% {
+                opacity: 0.3;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+
+        /* Minimalist Crescent Moon */
+        .moon {
+            position: absolute;
+            top: 5vh;
+            right: 5vw;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            box-shadow: 10px 10px 0 0 #f1f5f9;
+            opacity: 0.6;
+            filter: blur(1px);
+            transform: rotate(-20deg);
+        }
+
+        .container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2vw;
+            box-sizing: border-box;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 5vh;
+        }
+
+        .header h1 {
+            color: #ffffff;
+            /* White for Galaxy theme */
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            margin-bottom: 1vh;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+
+        .header p {
+            color: #cbd5e0;
+            /* Light grey for Galaxy theme */
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            opacity: 0.8;
+        }
+
+        .cards-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2.5vw;
+            width: 90%;
+            max-width: 1200px;
+        }
+
+        .card {
+            flex: 1;
+            min-width: 220px;
+            max-width: 300px;
+            aspect-ratio: 1 / 1.15;
+            background: rgba(255, 255, 255, 0.9);
+            /* Glassmorphism base */
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 3vh 2vw;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-decoration: none;
+        }
+
+        .card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 255, 255, 0.4);
+            background: rgba(255, 255, 255, 1);
+        }
+
+        .card.master {
+            background: linear-gradient(135deg, rgba(240, 249, 255, 0.9) 0%, rgba(224, 242, 254, 0.9) 100%);
+            border-bottom: 5px solid #3b82f6;
+        }
+
+        .card.client {
+            background: linear-gradient(135deg, rgba(240, 253, 250, 0.9) 0%, rgba(204, 251, 241, 0.9) 100%);
+            border-bottom: 5px solid #14b8a6;
+        }
+
+        .card.session {
+            background: linear-gradient(135deg, rgba(255, 250, 243, 0.9) 0%, rgba(255, 237, 213, 0.9) 100%);
+            border-bottom: 5px solid #f97316;
+        }
+
+        .card-icon {
+            font-size: clamp(3rem, 5vw, 4.5rem);
+            margin-bottom: 2vh;
+        }
+
+        .card h3 {
+            font-size: clamp(1.1rem, 1.8vw, 1.4rem);
+            color: #1e293b;
+            font-weight: 700;
+            margin-top: 0;
+            margin-bottom: 1vh;
+        }
+
+        .card p {
+            font-size: clamp(0.85rem, 1.2vw, 1rem);
+            color: #64748b;
+            margin: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="stars-container" id="starsContainer"></div>
+    <div class="moon"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1>📊 Database Viewer</h1>
+            <p>Select a table to view data</p>
+        </div>
+
+        <div class="cards-container">
+            <div class="card master" onclick="viewData('master_bot_data')">
+                <div class="card-icon">📊</div>
+                <h3>Master Bot Data</h3>
+                <p>Click to view</p>
+            </div>
+
+            <div class="card client" onclick="viewData('client_bot_signups')">
+                <div class="card-icon">👥</div>
+                <h3>Client Bot Signups</h3>
+                <p>Click to view</p>
+            </div>
+
+            <div class="card session" onclick="viewData('daily_trading_sessions')">
+                <div class="card-icon">🔑</div>
+                <h3>Daily Trading Sessions</h3>
+                <p>Click to view</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Generate Stars
+        function createStars() {
+            const container = document.getElementById('starsContainer');
+            const starCount = 100;
+
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                const size = Math.random() * 2 + 1;
+                const duration = Math.random() * 3 + 2;
+
+                star.style.left = `${x}%`;
+                star.style.top = `${y}%`;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.setProperty('--duration', `${duration}s`);
+
+                container.appendChild(star);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', createStars);
+
+        function viewData(tableName) {
+            window.location.href = `/view_data?db=${tableName}`;
+        }
+    </script>
+</body>
+
+</html>

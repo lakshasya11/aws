@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Session Details - {{ client_id }}</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e293b;
+            --secondary: #6366f1;
+            --accent: #10b981;
+            --background: #f1f5f9;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: var(--background);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100vw;
+            height: 100vh;
+            background: var(--surface);
+            display: flex;
+            flex-direction: column;
+            padding: 30px 40px;
+            box-sizing: border-box;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+            gap: 20px;
+        }
+
+        .header h1 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -0.02em;
+            margin: 0;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #f8fafc;
+            color: var(--primary);
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .back-btn:hover {
+            background: #f1f5f9;
+            transform: translateX(-3px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .client-info {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        .client-info .highlight {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .summary-header {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            padding: 0;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .summary-col {
+            padding: 14px 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .summary-col:first-child {
+            border-right: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .summary-header.mode-paper .summary-col:first-child {
+            border-right-color: var(--border);
+        }
+
+        .summary-sep {
+            opacity: 0.5;
+            font-weight: 400;
+        }
+
+        /* PAPER Mode Theme */
+        .summary-header.mode-paper {
+            background: #f8fafc;
+            color: var(--primary);
+            border: 1px solid var(--border);
+        }
+
+        /* LIVE Mode Theme */
+        .summary-header.mode-live {
+            background: #0f172a;
+            color: #ffffff;
+            border: 1px solid #1e293b;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .highlight-val {
+            font-weight: 800;
+            color: inherit;
+        }
+
+        .live-text {
+            color: #f59e0b;
+            font-weight: 800;
+            text-shadow: 0 0 10px rgba(245, 158, 11, 0.3);
+            animation: livePulse 2s infinite ease-in-out;
+        }
+
+        @keyframes livePulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.8;
+                transform: scale(1.05);
+            }
+        }
+
+        .table-container {
+            flex: 1;
+            overflow: auto;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: white;
+            position: relative;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        th {
+            background: #1e293b;
+            color: #f8fafc;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            border-bottom: 1px solid #334155;
+            border-right: 1px solid #334155;
+        }
+
+        th:last-child {
+            border-right: none;
+        }
+
+        td {
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            color: var(--text-main);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        td:last-child {
+            border-right: none;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        td:hover {
+            box-shadow: inset 0 0 0 2px #000000 !important;
+            border-radius: 4px;
+            background-color: #f1f5f9 !important;
+        }
+
+        tr:nth-child(even) {
+            background-color: #fafbfc;
+        }
+
+        .pnl-positive {
+            color: #059669 !important;
+            font-weight: 700;
+        }
+
+        .pnl-negative {
+            color: #dc2626 !important;
+            font-weight: 700;
+        }
+
+        .empty-active {
+            opacity: 0.6;
+            background: #f8fafc !important;
+        }
+
+        /* Scrollbar */
+        .table-container::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        .table-container::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        .table-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border: 2px solid #f1f5f9;
+            border-radius: 10px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1>Session Details - {{ client_id }}</h1>
+                <div class="client-info" id="clientInfo">
+                    {% if kite_username or kite_id or username %}
+                    Kite ID: <span class="highlight">{{ kite_id or 'N/A' }}</span> |
+                    Zerodha User Name: <span class="highlight">{{ kite_username or 'N/A' }}</span> |
+                    Login Username: <span class="highlight">{{ username or 'N/A' }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div style="text-align: right;">
+                <a href="/view_data?db={{ from_table }}{% if search_term %}&search={{ search_term }}{% endif %}{% if range_type %}&range={{ range_type }}{% endif %}{% if orig_from %}&from={{ orig_from }}{% endif %}"
+                    class="back-btn">← Back to {{ from_table.replace('_', ' ').title() }}</a>
+            </div>
+        </div>
+
+        {% if summary %}
+        <div class="summary-header {% if summary[5] == 'LIVE' %}mode-live{% else %}mode-paper{% endif %}"
+            id="summaryHeader">
+            <div class="summary-col">
+                <span>Total Sessions: <b class="highlight-val">{{ summary[0] }}</b></span>
+                <span class="summary-sep">|</span>
+                <span>Total: <b class="highlight-val">{{ summary[3] }} trades, ₹{{ "{:,.2f}".format(summary[4])
+                        }}</b></span>
+            </div>
+            {% if summary[6] > 0 or summary[9] > 0 %}
+            <div class="summary-col">
+                {% if summary[6] > 0 %}
+                <span>PAPER: <b class="highlight-val">{{ summary[7] }} trades, ₹{{ "{:,.2f}".format(summary[8])
+                        }}</b></span>
+                {% endif %}
+                {% if summary[6] > 0 and summary[9] > 0 %}
+                <span class="summary-sep">|</span>
+                {% endif %}
+                {% if summary[9] > 0 %}
+                <span>LIVE: <b class="highlight-val">{{ summary[10] }} trades, ₹{{ "{:,.2f}".format(summary[11])
+                        }}</b></span>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+
+
+        <div class="table-container">
+            {% if rows and rows|length > 0 %}
+            <table>
+                <thead>
+                    <tr>
+                        {% for column in columns %}
+                        <th>{{ column }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        {% for cell in row %}
+                        <td>{{ cell if cell else '' }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="no-data">
+                <p>No session details available for this client.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        const clientId = '{{ client_id }}';
+        // Extract date from URL path directly or pass it securely
+        const date = window.location.pathname.split('/').pop();
+
+        let lastSummary = null;
+
+        // SMART LIVE UPDATES: Only poll if viewing TODAY'S data
+        function getTodayString() {
+            const options = { day: '2-digit', month: 'short', year: 'numeric' };
+            return new Date().toLocaleDateString('en-GB', options).replace(/ /g, '-');
+        }
+
+        const isToday = (date === getTodayString());
+
+        function fetchAndUpdate() {
+            if (!isToday) return; // Stop polling for historical data
+
+            const timestamp = new Date().getTime();
+            fetch(`/api/session_details_json/${clientId}/${date}?_=${timestamp}`, {
+                method: 'GET',
+                headers: {
+                    'Cache-Control': 'no-cache, no-store, must-revalidate',
+                    'Pragma': 'no-cache',
+                    'Expires': '0'
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        updateUI(data.rows, data.summary);
+                    }
+                })
+                .catch(err => console.error("Update failed", err));
+        }
+        function updateUI(rows, summary) {
+            // 1. Update Summary Header
+            const summaryDiv = document.querySelector('.summary-header');
+            if (summaryDiv && summary) {
+                const paperPnl = (Number(summary.paper_pnl) || 0).toLocaleString('en-IN', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+                const livePnl = (Number(summary.live_pnl) || 0).toLocaleString('en-IN', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+                const totalPnl = (Number(summary.net_pnl) || 0).toLocaleString('en-IN', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+
+                // Setup content
+                const isLive = summary.mode === 'LIVE';
+
+                // Clean classes and apply correct theme
+                summaryDiv.className = 'summary-header'; // Reset
+                summaryDiv.classList.add(isLive ? 'mode-live' : 'mode-paper');
+
+                const summaryHTML = `
+                    <div class="summary-col">
+                        <span>Total Sessions: <b class="highlight-val">${summary.sessions}</b></span>
+                        <span class="summary-sep">|</span>
+                        <span>Total: <b class="highlight-val">${summary.trades} trades, ₹${totalPnl}</b></span>
+                    </div>
+                    ${(summary.paper_sessions > 0 || summary.live_sessions > 0) ? `
+                    <div class="summary-col">
+                        ${summary.paper_sessions > 0 ? `<span>PAPER: <b class="highlight-val">${summary.paper_trades} trades, ₹${paperPnl}</b></span>` : ''}
+                        ${summary.paper_sessions > 0 && summary.live_sessions > 0 ? `<span class="summary-sep">|</span>` : ''}
+                        ${summary.live_sessions > 0 ? `<span>LIVE: <b class="highlight-val">${summary.live_trades} trades, ₹${livePnl}</b></span>` : ''}
+                    </div>` : ''}
+                `;
+
+                if (summaryDiv.innerHTML.trim() !== summaryHTML.trim()) {
+                    summaryDiv.innerHTML = summaryHTML;
+                }
+            }
+
+            // Update Client Info if available
+            const clientInfoDiv = document.getElementById('clientInfo');
+            if (clientInfoDiv && summary && (summary.kite_id || summary.kite_username || summary.username)) {
+                const infoContent = `Kite ID: <span class="highlight">${summary.kite_id || 'N/A'}</span> | 
+                                    Zerodha User Name: <span class="highlight">${summary.kite_username || 'N/A'}</span> |
+                                    Login Username: <span class="highlight">${summary.username || 'N/A'}</span>`;
+                if (clientInfoDiv.innerHTML.replace(/\s/g, '') !== infoContent.replace(/\s/g, '')) {
+                    clientInfoDiv.innerHTML = infoContent;
+                }
+            }
+
+
+
+            // 3. Update Table Content
+            const tbody = document.querySelector('tbody');
+            if (tbody) {
+                let rowsHTML = '';
+                rows.forEach(row => {
+                    const rowClass = row.logout === 'Active' && row.trades === 0 ? 'class="empty-active"' : '';
+                    const pnlVal = Number(row.net_pnl) || 0;
+                    const pnlClass = pnlVal > 0 ? 'pnl-positive' : (pnlVal < 0 ? 'pnl-negative' : '');
+                    const formattedPnl = pnlVal < 0 ? `-₹${Math.abs(pnlVal).toFixed(2)}` : `₹${pnlVal.toFixed(2)}`;
+
+                    rowsHTML += `<tr ${rowClass}>
+                        <td>${row.date}</td>
+                        <td>${row.login}</td>
+                        <td>${row.logout}</td>
+                        <td>${row.duration || '-'}</td>
+                        <td>${row.mode}</td>
+                        <td>${row.trades}</td>
+                        <td class="${pnlClass}">${formattedPnl}</td>
+                    </tr>`;
+                });
+
+                if (tbody.innerHTML.replace(/\s/g, '') !== rowsHTML.replace(/\s/g, '')) {
+                    tbody.innerHTML = rowsHTML;
+                    sortActiveRows();
+                }
+            } else if (rows.length > 0) {
+                window.location.reload();
+            }
+        }
+
+        function sortActiveRows() {
+            const tbody = document.querySelector('tbody');
+            if (tbody) {
+                const rows = Array.from(tbody.querySelectorAll('tr'));
+                const emptyActiveRows = rows.filter(row => row.classList.contains('empty-active'));
+                const otherRows = rows.filter(row => !row.classList.contains('empty-active'));
+
+                if (emptyActiveRows.length > 0) {
+                    tbody.innerHTML = '';
+                    otherRows.forEach(row => tbody.appendChild(row));
+                    emptyActiveRows.forEach(row => tbody.appendChild(row));
+                }
+            }
+        }
+
+
+
+        if (isToday) {
+            setInterval(fetchAndUpdate, 1000);
+        }
+
+        // Run once on load to ensure sorting
+        document.addEventListener('DOMContentLoaded', () => {
+            sortActiveRows();
+        });
+    </script>
+</body>
+
+</html>
